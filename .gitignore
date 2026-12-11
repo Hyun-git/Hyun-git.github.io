@@ -9,3 +9,7 @@ favicon.ico
 .well-known
 .omc
 notion-sources
+chat-api/node_modules/
+chat-api/dist/
+chat-api/dist-test/
+chat-api/.env

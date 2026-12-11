@@ -24,14 +24,22 @@ permalink: /resume
     <div class="pf-work-item">
       <div class="pf-tags">
         <span class="pf-tag">Node.js</span>
+        <span class="pf-tag">JavaScript</span>
         <span class="pf-tag">TypeScript</span>
         <span class="pf-tag">NestJS</span>
         <span class="pf-tag">Express</span>
         <span class="pf-tag">MongoDB</span>
+        <span class="pf-tag">Mongoose</span>
         <span class="pf-tag">Elasticsearch</span>
         <span class="pf-tag">Redis</span>
+        <span class="pf-tag">Kafka</span>
+        <span class="pf-tag">AWS S3</span>
         <span class="pf-tag">Kubernetes</span>
         <span class="pf-tag">Docker</span>
+        <span class="pf-tag">Socket.IO</span>
+        <span class="pf-tag">MCP</span>
+        <span class="pf-tag">Playwright</span>
+        <span class="pf-tag">GitHub Actions</span>
       </div>
     </div>
   </section>
@@ -49,13 +57,46 @@ permalink: /resume
             <h3 class="pf-org">구름 (goorm)</h3>
             <p class="pf-role-sm">Full-Stack Developer</p>
           </div>
-          <span class="pf-period">2023.01 — 재직중</span>
+          <span class="pf-period">2023.01 — 2026.10</span>
         </div>
         <p class="pf-description">
-          컨테이너 및 IDE를 제공하는 클라우드 개발 환경 서비스 운영. 글로벌 리브랜딩 프로젝트 <strong>Arkain</strong>의 핵심 백엔드 개발을 담당하며, 개발자 경험(DX) 향상을 위한 기능 고도화와 운영 효율화에 집중하고 있습니다.
+          컨테이너 및 IDE를 제공하는 클라우드 개발 환경 서비스 운영. 글로벌 리브랜딩 프로젝트 <strong>Arkain</strong>의 핵심 백엔드 개발을 담당하며, 개발자 경험(DX) 향상을 위한 기능 고도화와 운영 효율화에 집중했습니다.
         </p>
 
         <div class="pf-work-items">
+
+          <div class="pf-work-item">
+            <h4>AI 역량평가 시험 환경 기능 개발 및 안정성 개선</h4>
+            <div class="pf-tags">
+              <span class="pf-tag">Redis</span>
+              <span class="pf-tag">Kafka</span>
+              <span class="pf-tag">Socket.IO</span>
+              <span class="pf-tag">AWS S3</span>
+              <span class="pf-tag">Playwright</span>
+            </div>
+            <ul>
+              <li>새 요청이 있어야 세션 만료를 확인하던 흐름을 보완하기 위해 Redis Sorted Set에서 만료 시각을 관리·조회하고, 만료된 터미널·에디터 소켓을 닫으며 새 요청과 재접속도 확인했습니다.</li>
+              <li>AI 사용량 한도에 도달해도 모든 작업을 막지 않도록 추가 AI 요청은 제한하고 코드 수정·채점 요청은 허용하는 유예 상태를 분리했습니다.</li>
+              <li>S3 코드 스냅샷·Kafka 채점 요청·MongoDB 결과 상태를 연결했습니다. 요청 실패 시 진행 상태를 정리하고, 타임아웃 뒤 재요청할 수 있도록 처리했습니다.</li>
+              <li>Polling 세션의 동일 서버 라우팅 의존을 줄이기 위해 AI SideChat·협업·IDE 클라이언트를 WebSocket 전용으로 변경했습니다. 재접속 이벤트 ID 전달을 보완하고, 서버 종료 중 신규 세션을 차단한 뒤 진행 중 세션 완료를 기다렸습니다. 대기 시간 초과 시에는 상태를 기록하고 Redis 구독을 정리했습니다.</li>
+              <li>SRE팀 부하 주입 환경에서 Playwright로 최대 1,000개 워크스페이스 대상 접속·AI 요청·채점 테스트에 참여하고, 지연·실패 구간을 기록했습니다.</li>
+            </ul>
+          </div>
+
+          <div class="pf-work-item">
+            <h4>MongoDB 스키마 공통 패키지 개발</h4>
+            <div class="pf-tags">
+              <span class="pf-tag">MongoDB</span>
+              <span class="pf-tag">Mongoose</span>
+              <span class="pf-tag">npm 패키지</span>
+              <span class="pf-tag">GitHub Actions</span>
+            </div>
+            <ul>
+              <li>콘솔·과금·스토리지 관리 서비스에 분산돼 있던 MongoDB 스키마 47개를 사내 npm 패키지로 정리하고 ide-site·ide-credit·storage-manager에 적용했습니다.</li>
+              <li>서비스별 DB 연결과 훅을 유지할 수 있도록 기존 Mongoose Connection을 받는 모델 팩토리를 구성했습니다.</li>
+              <li>필드·인덱스·사용 서비스와 버전별 스냅샷을 확인하는 내부 UI를 만들고, main 반영 시 GitHub Actions로 패키지를 빌드·배포하도록 구성했습니다.</li>
+            </ul>
+          </div>
 
           <div class="pf-work-item">
             <h4>MCP 기반 컨테이너 제어 사이드챗 개발</h4>
@@ -66,7 +107,8 @@ permalink: /resume
             </div>
             <ul>
               <li>자연어 기반 컨테이너 제어를 위해 MCP(Model Context Protocol) 기반 사이드챗 구축</li>
-              <li>MCP Server의 도구 정의 및 실행 로직 설계, LLM ↔ 컨테이너 간 인터페이스 표준화로 작업 효율 개선</li>
+              <li>MCP Server의 도구 정의·실행 로직과 기본 앱 API를 설계·개발</li>
+              <li>입력이 부족할 때 재질문하고 설정 변경 전 확인을 받도록 구현했습니다. 도구 실행 시 인증된 서버의 사용자 ID를 전달하고 모델이 생성한 ID를 이 값으로 덮어써, 사용자 식별이 모델 입력에 좌우되지 않도록 했습니다.</li>
             </ul>
           </div>
 
@@ -89,12 +131,14 @@ permalink: /resume
               <span class="pf-tag">과금/정산</span>
               <span class="pf-tag">Elasticsearch</span>
               <span class="pf-tag">Cron</span>
-              <span class="pf-tag">멱등성</span>
             </div>
             <ul>
               <li>구독제에서 컨테이너 실사용량 기반 과금 체계로 전환하여 과금 공정성 및 정확도 향상</li>
-              <li>분산 환경에서의 <strong>결제 멱등성(Idempotency)</strong> 보장 로직을 설계하여 데이터 신뢰성 확보</li>
+              <li>여러 인스턴스에서 정산 크론이 겹치지 않도록 Redis 락을 적용하고, MongoDB WriteConflict 재시도와 장시간 실행 알림을 보완</li>
               <li>LLM 및 리소스 사용량 실시간 모니터링을 통한 초과 과금 방지 알림 시스템 구축</li>
+              <li>실행 중 예상 차감액은 조회용 Redis 값으로 제공하고, 실제 크레딧은 정산 시점에 반영</li>
+              <li>정산이 늦어져도 DB의 시작·현재·종료 시각과 남은 실행 이력을 반영해 사용 시간을 계산</li>
+              <li>STOPPING 상태의 재정산은 종료 시각·시도 횟수·오류를 기록해 처리하고, 종료 시각이 없어 계산 근거가 부족한 건은 수동 확인 대상으로 분리</li>
             </ul>
           </div>
 
@@ -107,6 +151,7 @@ permalink: /resume
             </div>
             <ul>
               <li>분산된 로그 구조를 파일 기반으로 통일하고 중앙화된 Elasticsearch 관리 체계 구축</li>
+              <li>HTTP 상태 코드와 URL 패턴으로 로그 수준을 분류하고, 정적 파일·헬스체크 요청과 오류를 구분해 알림 조건을 보완</li>
               <li>에러 로그 필터링 및 노이즈 제거 정책을 통해 실질 장애 대응 집중도 향상 (수백 건 → 10건 내외)</li>
             </ul>
           </div>
@@ -147,7 +192,7 @@ permalink: /resume
   <hr class="pf-divider">
 
   <section class="pf-section">
-    <h2 class="pf-section-title">학력</h2>
+    <h2 class="pf-section-title">학력 및 자격</h2>
     <div class="pf-timeline">
       <div class="pf-timeline-item">
         <div class="pf-timeline-header">
@@ -156,6 +201,15 @@ permalink: /resume
             <p class="pf-role-sm">컴퓨터과학부</p>
           </div>
           <span class="pf-period">2017.03 — 2023.01</span>
+        </div>
+      </div>
+      <div class="pf-timeline-item">
+        <div class="pf-timeline-header">
+          <div>
+            <h3 class="pf-org">SQL 개발자(SQLD)</h3>
+            <p class="pf-role-sm">한국데이터산업진흥원</p>
+          </div>
+          <span class="pf-period">2026.12.04 취득</span>
         </div>
       </div>
     </div>

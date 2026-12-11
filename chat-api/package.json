@@ -1,0 +1,26 @@
+{
+  "name": "hyun-git-personal-chat-api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "if [ -f .env ]; then node --env-file=.env dist/main.js; else node dist/main.js; fi",
+    "start:dev": "npm run build && if [ -f .env ]; then node --env-file=.env dist/main.js; else node dist/main.js; fi",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/test/*.spec.js"
+  },
+  "engines": { "node": ">=20.11" },
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
