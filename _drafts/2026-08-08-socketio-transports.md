@@ -1,72 +1,42 @@
 ---
-title: "[Draft] socket.io transports 옵션과 sticky session"
+title: "Socket.IO 핸드셰이크 지연과 WebSocket 전환"
 layout: post
 ---
 
-AI 사이드챗 소켓 연결이 가끔 느리거나 끊긴다는 이슈가 올라와서 들여다보다가, socket.io 클라이언트 쪽에 `transports` 옵션이 아예 빠져 있는 걸 발견해서 정리하게 되었다.
+AI 사이드채팅 재연결 글에서는 마지막으로 받은 이벤트를 서버에 알려 중복 전송을 줄인 과정을 다뤘다. 이번 건은 이벤트를 어디까지 다시 받을지의 문제가 아니었다. 처음 연결할 때 Socket.IO의 polling 요청과 WebSocket 업그레이드 요청이 서로 다른 서버 인스턴스로 가면서 연결이 지연될 수 있는 구조를 살폈다.
 
-## 증상과 원인
+문제가 된 클라이언트 코드는 <code>transports</code>를 지정하지 않았다.
 
-문제의 소켓 생성 코드는 이랬다.
+    const socket = io('/agent', {
+      withCredentials: true,
+      reconnection: true,
+      reconnectionDelay: 1000,
+      reconnectionAttempts: 10,
+    });
 
-```javascript
-const socket = io('/agent', {
-  withCredentials: true,
-  reconnection: true,
-  reconnectionDelay: 1000,
-  reconnectionAttempts: 10,
-});
-```
+Socket.IO v4의 기본 연결은 polling으로 시작한 뒤 WebSocket으로 업그레이드한다. polling을 쓰는 동안 같은 세션의 요청들이 같은 서버에 도달해야 한다. 다른 파드로 요청이 가면 서버가 세션을 찾지 못해 <code>Session ID unknown</code>이 날 수 있다.
 
-`transports`를 안 넘기면 socket.io v4 기본값인 `['polling', 'websocket']`이 적용된다. 즉 처음엔 polling으로 연결하고, 이후에 websocket으로 업그레이드하는 방식이다. 그런데 이 polling → websocket 업그레이드 과정은 핸드셰이크를 구성하는 여러 HTTP 요청이 반드시 같은 서버 인스턴스로 가야 한다는 전제가 깔려 있다. 다른 인스턴스로 튀면 `Session ID unknown` 에러가 난다.
+![Polling 핸드셰이크 요청이 서로 다른 서버로 분산되는 흐름]({{ '/assets/images/socketio-handshake-fail.svg' | relative_url }})
 
-![]({{ '/assets/images/socketio-handshake-fail.svg' | relative_url }})
+## Redis adapter의 역할과 한계
 
-우리 쪽엔 `@socket.io/redis-adapter`가 붙어 있어서 처음엔 "그럼 문제없는 거 아닌가" 싶었는데, redis adapter는 인스턴스 간 이벤트 브로드캐스트만 처리할 뿐 핸드셰이크가 같은 인스턴스로 가야 하는 문제 자체는 해결해주지 않는다. 지금은 그냥 ALB의 sticky session(로드밸런서 쿠키)에 의존해서 같은 파드로 계속 붙게 만드는 구조였다.
+서버에는 <code>@socket.io/redis-adapter</code>가 이미 붙어 있었다. 처음에는 이 어댑터가 파드 사이의 차이를 해결할 거라고 생각하기 쉬웠다. 하지만 어댑터가 전달하는 것은 인스턴스 사이의 이벤트 브로드캐스트다. polling 세션을 어느 서버가 보유하는지까지 공유하는 것은 아니었다.
 
-- [Socket.IO - Using multiple nodes](https://socket.io/docs/v4/using-multiple-nodes/)
-- [Socket.IO - client initialization](https://socket.io/docs/v4/client-initialization/)
+개발 환경의 로드밸런서 쿠키 지속 시간은 60초였다. 연결이 그 시간 안에 업그레이드되지 않거나, 대상 파드가 사라지거나, 클라이언트가 쿠키를 보내지 않으면 요청이 다른 서버에 도달할 수 있었다. 쿠키를 통한 고정 연결을 기대하기 어려운 조건에서는, 파드가 N개일 때 균등 분산 기준 같은 파드에 다시 도착할 확률은 약 1/N이고 다른 파드에 갈 확률은 약 1-1/N이다. 이 값은 요청이 균등하게 분산된다는 가정에서만 성립한다.
 
-## sticky session이 안 먹히는 경우
+- [Socket.IO: 여러 서버 사용하기](https://socket.io/docs/v4/using-multiple-nodes/)
+- [Socket.IO 클라이언트 초기화](https://socket.io/docs/v4/client-initialization/)
 
-dev 환경 ALB 타겟그룹을 실측해보니 쿠키 지속시간이 60초였다. 핸드셰이크 자체는 보통 수초 안에 끝나니까 대부분은 커버가 되긴 하는데, 그래도 몇 가지 구멍이 있었다.
+## 세 클라이언트의 WebSocket 전환
 
-→ 60초 안에 websocket 업그레이드가 안 끝나고 polling 통신이 이어지는 경우
-→ sticky 대상 파드가 스케일인이나 노드 축출로 사라지는 경우
-→ 클라이언트가 애초에 쿠키를 안 보내는 경우
+처음엔 <code>/agent</code> 소켓만 확인하려 했다. 코드에서 <code>io()</code> 호출 지점을 더 찾아보니 협업 기능의 소켓과 여러 도메인에서 쓰는 공용 래퍼에도 기본 transport 설정이 있었다. 서버 간 연결 하나는 이미 WebSocket과 polling 순서를 명시해두고 있어 같은 문제와는 구분했다.
 
-이럴 때 요청이 다른 파드로 튈 확률은 대략 1/파드수다. 파드가 2개면 50%, 10개면 10%, 20개면 5%. 부하 테스트 기준(500명 회차)으로 HPA max가 20파드라서, 스케일이 늘어날수록 오히려 확률이 낮아지는 구조이긴 했다. socket.io가 핸드셰이크 실패 시 재시도는 해주기 때문에 연결 자체가 완전히 막히는 건 아니고, 재시도 횟수와 지연이 늘어나는 정도였다.
+![transports 설정을 확인한 세 Socket.IO 연결 경로]({{ '/assets/images/socketio-three-sockets.svg' | relative_url }})
 
-## 영향 범위가 생각보다 넓었다
+세 클라이언트 연결은 polling을 거치지 않도록 <code>transports: ['websocket']</code>로 바꿨다. 이 선택은 sticky session에 기대지 않아도 되는 대신, WebSocket이 막힌 프록시나 방화벽 환경에서 polling으로 이어갈 수 없다는 대가가 있다. 연결 실패가 조용히 묻히지 않도록 <code>connect_error</code>도 서버 로그로 보내기로 했다.
 
-`/agent` 네임스페이스만 고칠까 하다가, 혹시나 해서 같은 패턴이 코드베이스에 더 있는지 찾아봤다. `io()`를 호출하는 지점이 세 곳 있었는데 셋 다 `transports`가 빠져 있었다.
+## 배포 후 점검할 연결 조건
 
-→ `/agent` 네임스페이스 소켓 (AI 사이드챗)
-→ OT 협업 소켓 (별도 호스트로 붙는 크로스 오리진 연결)
-→ 여러 도메인에서 재사용되는 공용 소켓 래퍼 클래스
+이 변경이 모든 네트워크에서 더 낫다고 말할 수는 없다. 크로스 오리진 소켓에서 인증 쿠키가 제대로 붙는지, 로드밸런서의 idle timeout이 Socket.IO의 ping 주기보다 짧지 않은지 확인이 남았다. 배포 뒤에는 연결 경로별 실패율을 비교해야 WebSocket 전용 설정의 실제 이득과 손실을 알 수 있다.
 
-이 중 공용 래퍼는 여러 곳에서 재사용되고 있어서 파급 범위가 제일 컸다. 반대로 서버-서버 내부 통신용 소켓 하나는 `transports: ['websocket', 'polling']`을 명시적으로 지정해두고 있어서 그건 문제가 없었다.
-
-![]({{ '/assets/images/socketio-three-sockets.svg' | relative_url }})
-
-## 적용한 수정과 트레이드오프
-
-결국 세 곳 모두 `transports: ['websocket']`로 고정하는 쪽으로 갔다. polling 핸드셰이크 자체를 생략하니 sticky session 의존이 사라진다.
-
-```javascript
-const socket = io('/agent', {
-  transports: ['websocket'],
-  withCredentials: true,
-  reconnection: true,
-  reconnectionDelay: 1000,
-  reconnectionAttempts: 10,
-});
-```
-
-근데 이게 공짜는 아니었다. websocket이 막힌 네트워크(사내 프록시나 방화벽 같은)에서는 원래 polling으로라도 fallback돼서 느리게나마 연결이 됐는데, 이제는 fallback 자체가 없어서 연결이 완전히 실패한다. 별도 에러 UX도 없다 보니 그런 네트워크의 사용자한테는 기능이 조용히 안 되는 것처럼 보일 수 있다는 게 제일 걸리는 부분이었다.
-
-그래서 `connect_error`를 서버로 올려서 error 레벨로 남기는 로그를 같이 추가했다. 원래는 `console.warn`으로만 찍혀서 서버 쪽에서 집계가 전혀 안 되고 있었다. 배포 후에 컨텍스트별(에이전트 소켓/협업 소켓/공용 소켓) 실패율을 실측해보고, websocket이 막힌 네트워크의 비중이 실제로 얼마나 되는지 지켜봐야 할 것 같다.
-
-## 남는 확인 사항
-
-협업 소켓은 크로스 오리진이라 첫 요청부터 바로 websocket 핸드셰이크가 되는데, 이 경우 인증 쿠키가 정상적으로 붙는지는 아직 별도로 확인하지 못했다. 또 `pingInterval`/`pingTimeout`을 커스텀하지 않아서 socket.io 기본값(25초/20초)을 쓰고 있는데, ALB idle timeout이 이보다 짧으면 유휴 상태의 websocket이 끊길 수 있고 지금은 fallback이 없으니 재연결이 온전히 websocket 재핸드셰이크에만 의존하게 된다. 이 부분은 인프라 쪽에 ALB idle timeout 값을 확인해달라고 요청해둔 상태다.
+이 부분은 [재연결 때 lastEventId를 전달한 글]({{ '/sidechat-reconnect.html' | relative_url }})과 같은 소켓 기능을 다루지만 해결 대상은 다르다. 그 글은 수신 이벤트의 이어받기, 이 글은 연결 핸드셰이크의 서버 고정 문제에 초점을 둔다.

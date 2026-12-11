@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" role="img" aria-labelledby="title desc">
+  <title id="title">Cert Shell 이용 흐름 통계</title>
+  <desc id="desc">페이지 방문, 문제 풀이 시작, 제출, 가입을 각각 집계하는 개념도</desc>
+  <rect width="1120" height="340" rx="20" fill="#f1f6f2"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <g>
+      <rect x="24" y="52" width="232" height="212" rx="18" fill="#fff" stroke="#c9d8cd" stroke-width="2"/>
+      <circle cx="140" cy="101" r="23" fill="#e1f2e7"/>
+      <text x="140" y="109" font-size="22" fill="#257a4b">1</text>
+      <text x="140" y="157" font-size="24" font-weight="700" fill="#173b29">페이지 방문</text>
+      <text x="140" y="198" font-size="17" fill="#52675a">조회 경로 · 시각</text>
+      <text x="140" y="225" font-size="17" fill="#52675a">고유 방문자</text>
+    </g>
+    <g>
+      <rect x="308" y="52" width="232" height="212" rx="18" fill="#fff" stroke="#c9d8cd" stroke-width="2"/>
+      <circle cx="424" cy="101" r="23" fill="#e1f2e7"/>
+      <text x="424" y="109" font-size="22" fill="#257a4b">2</text>
+      <text x="424" y="157" font-size="24" font-weight="700" fill="#173b29">풀이 시작</text>
+      <text x="424" y="198" font-size="17" fill="#52675a">회차 · 문제 수</text>
+      <text x="424" y="225" font-size="17" fill="#52675a">시작 세션</text>
+    </g>
+    <g>
+      <rect x="592" y="52" width="232" height="212" rx="18" fill="#fff" stroke="#c9d8cd" stroke-width="2"/>
+      <circle cx="708" cy="101" r="23" fill="#e1f2e7"/>
+      <text x="708" y="109" font-size="22" fill="#257a4b">3</text>
+      <text x="708" y="157" font-size="24" font-weight="700" fill="#173b29">풀이 제출</text>
+      <text x="708" y="198" font-size="17" fill="#52675a">완료 세션</text>
+      <text x="708" y="225" font-size="17" fill="#52675a">비회원 · 회원</text>
+    </g>
+    <g>
+      <rect x="876" y="52" width="220" height="212" rx="18" fill="#fff" stroke="#c9d8cd" stroke-width="2"/>
+      <circle cx="986" cy="101" r="23" fill="#e1f2e7"/>
+      <text x="986" y="109" font-size="22" fill="#257a4b">4</text>
+      <text x="986" y="157" font-size="24" font-weight="700" fill="#173b29">가입</text>
+      <text x="986" y="198" font-size="17" fill="#52675a">신규 계정</text>
+      <text x="986" y="225" font-size="17" fill="#52675a">가입 흐름</text>
+    </g>
+    <g fill="none" stroke="#6ba781" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M264 158h31m-10-10 10 10-10 10"/>
+      <path d="M548 158h31m-10-10 10 10-10 10"/>
+      <path d="M832 158h31m-10-10 10 10-10 10"/>
+    </g>
+    <text x="560" y="310" font-size="16" fill="#52675a">각 단계의 수치를 나눠 보면 학습 흐름이 끊기는 지점을 찾기 쉽다.</text>
+  </g>
+</svg>
