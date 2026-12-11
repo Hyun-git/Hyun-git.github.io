@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="500" viewBox="0 0 420 500" role="img" aria-labelledby="title desc">
+  <title id="title">데이터 모델링 세 단계</title>
+  <desc id="desc">개념적 모델링에서 엔터티와 관계를 잡고, 논리적 모델링에서 속성과 식별자를 구체화한 뒤, 물리적 모델링에서 테이블과 컬럼으로 구현합니다.</desc>
+  <style>
+    :root { color: #263746; }
+    text { fill: currentColor; font-family: sans-serif; text-anchor: middle; }
+    .node { fill: #f1f5f7; stroke: #728898; stroke-width: 1.5; }
+    .arrow { fill: none; stroke: currentColor; stroke-width: 2; }
+    .label { font-size: 19px; font-weight: 600; }
+    .detail { font-size: 15px; }
+    @media (prefers-color-scheme: dark) {
+      :root { color: #edf3f6; }
+      .node { fill: #27343c; stroke: #9bb0bc; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="currentColor" />
+    </marker>
+  </defs>
+  <rect class="node" x="30" y="20" width="360" height="105" rx="12" />
+  <text class="label" x="210" y="57">개념적 모델링</text>
+  <text class="detail" x="210" y="88">업무의 엔터티와 관계를 큰 틀에서 정의</text>
+  <path class="arrow" d="M210 130 V175" marker-end="url(#arrow)" />
+  <rect class="node" x="30" y="185" width="360" height="105" rx="12" />
+  <text class="label" x="210" y="222">논리적 모델링</text>
+  <text class="detail" x="210" y="253">속성, 식별자, 관계와 정규화를 구체화</text>
+  <path class="arrow" d="M210 295 V340" marker-end="url(#arrow)" />
+  <rect class="node" x="30" y="350" width="360" height="105" rx="12" />
+  <text class="label" x="210" y="387">물리적 모델링</text>
+  <text class="detail" x="210" y="418">DBMS에 맞춰 테이블, 컬럼, 인덱스로 구현</text>
+</svg>
