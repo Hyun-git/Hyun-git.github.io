@@ -2,3 +2,38 @@
 ---
 
 @import "portfolio-theme";
+
+.study-screenshot-gallery {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.75rem 0;
+}
+
+.study-screenshot,
+.study-screenshot-gallery figure {
+  margin: 1.75rem 0;
+}
+
+.study-screenshot-gallery figure {
+  margin: 0;
+}
+
+.study-screenshot img,
+.study-screenshot-gallery img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--card-bg);
+}
+
+.study-screenshot figcaption,
+.study-screenshot-gallery figcaption {
+  margin-top: 0.5rem;
+  color: var(--meta-color);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}

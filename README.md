@@ -38,12 +38,13 @@ To run this blog locally on your machine, follow these steps:
    bundle install
    ```
 
-3. Start the Jekyll local server:
+3. Start the Jekyll local server with draft preview enabled:
    ```bash
-   bundle exec jekyll serve
+   bundle exec jekyll serve --drafts --config _config.yml,_config_dev.yml
    ```
 
 4. Open your browser and navigate to `http://localhost:4000`.
+5. To inspect or edit draft files in Jekyll Admin, open `http://localhost:4000/admin/drafts` directly. The Drafts entry may not appear in the default sidebar, but this route lists the drafts loaded by `--drafts`. The local override and `--drafts` option do not publish draft files to GitHub Pages.
 
 ## License
 
