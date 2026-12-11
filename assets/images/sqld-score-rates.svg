@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="300" viewBox="0 0 500 300" role="img" aria-labelledby="title desc">
+  <title id="title">SQLD 과목별 점수 비율</title>
+  <desc id="desc">데이터 모델링의 이해 90퍼센트, SQL 기본 및 활용 87.5퍼센트, 총점 88퍼센트입니다.</desc>
+  <style>
+    :root { color: #263746; }
+    text { fill: currentColor; font-family: sans-serif; }
+    .track { fill: #e3e9ed; }
+    .bar { fill: #416d88; }
+    .axis { stroke: #8b9aa4; stroke-width: 1; }
+    .label, .value { font-size: 18px; }
+    .value { font-weight: 600; }
+    .tick { font-size: 18px; }
+    @media (prefers-color-scheme: dark) {
+      :root { color: #edf3f6; }
+      .track { fill: #39454c; }
+      .bar { fill: #9cc8df; }
+      .axis { stroke: #82939e; }
+    }
+  </style>
+  <text class="label" x="12" y="58">데이터 모델링</text>
+  <rect class="track" x="160" y="39" width="230" height="25" rx="4" />
+  <rect class="bar" x="160" y="39" width="207" height="25" rx="4" />
+  <text class="value" x="402" y="58">90%</text>
+  <text class="label" x="12" y="128">SQL 기본·활용</text>
+  <rect class="track" x="160" y="109" width="230" height="25" rx="4" />
+  <rect class="bar" x="160" y="109" width="201.25" height="25" rx="4" />
+  <text class="value" x="402" y="128">87.5%</text>
+  <text class="label" x="12" y="198">총점</text>
+  <rect class="track" x="160" y="179" width="230" height="25" rx="4" />
+  <rect class="bar" x="160" y="179" width="202.4" height="25" rx="4" />
+  <text class="value" x="402" y="198">88%</text>
+  <line class="axis" x1="160" y1="238" x2="390" y2="238" />
+  <line class="axis" x1="160" y1="234" x2="160" y2="243" />
+  <line class="axis" x1="275" y1="234" x2="275" y2="243" />
+  <line class="axis" x1="390" y1="234" x2="390" y2="243" />
+  <text class="tick" x="160" y="270" text-anchor="middle">0%</text>
+  <text class="tick" x="275" y="270" text-anchor="middle">50%</text>
+  <text class="tick" x="390" y="270" text-anchor="middle">100%</text>
+</svg>
