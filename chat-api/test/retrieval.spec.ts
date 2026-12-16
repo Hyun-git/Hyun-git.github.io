@@ -29,6 +29,47 @@ describe("hybrid public knowledge retrieval", () => {
     assert.equal(embeddings.calls, 0);
   });
 
+  it("returns the curated portfolio for broad project overviews without widening named project queries", async () => {
+    const retriever = new HybridKnowledgeRetriever();
+
+    const portfolio = await retriever.retrieve("내 주요 프로젝트 보여줘", { allowSemantic: false });
+    assert.deepEqual(portfolio.map(({ id }) => id), PUBLIC_KNOWLEDGE.map(({ id }) => id));
+
+    const followUpPortfolio = await retriever.retrieve("그럼 전체 프로젝트 보여줘", {
+      contextText: "MCP Sidechat에서 비용 예측은 어떤 기능이었나요?",
+      allowSemantic: false
+    });
+    assert.deepEqual(followUpPortfolio.map(({ id }) => id), PUBLIC_KNOWLEDGE.map(({ id }) => id));
+
+    const requestedList = await retriever.retrieve("프로젝트 목록 알려줘", { allowSemantic: false });
+    assert.deepEqual(requestedList.map(({ id }) => id), PUBLIC_KNOWLEDGE.map(({ id }) => id));
+
+    const namedProject = await retriever.retrieve("MCP Sidechat 주요 프로젝트 보여줘", { allowSemantic: false });
+    assert.ok(namedProject.some(({ id }) => id === "mcp-sidechat"));
+    assert.ok(namedProject.some(({ id }) => id === "resume"), "the personal career record remains available");
+    assert.ok(namedProject.every(({ id }) => id !== "farmeme"), "unrelated project evidence stays out");
+
+    const unrelatedPortfolio = await retriever.retrieve("포트폴리오 페이지에 어떤 색을 쓰면 좋을까?", {
+      allowSemantic: false
+    });
+    assert.deepEqual(unrelatedPortfolio, []);
+
+    const portfolioLayout = await retriever.retrieve("포트폴리오 페이지에 프로젝트 카드를 어디에 배치할까?", {
+      allowSemantic: false
+    });
+    assert.deepEqual(portfolioLayout, []);
+
+    const portfolioPresentation = await retriever.retrieve("포트폴리오 페이지에서 프로젝트 카드를 어떻게 보여줄까?", {
+      allowSemantic: false
+    });
+    assert.deepEqual(portfolioPresentation, []);
+
+    const projectListLayout = await retriever.retrieve("프로젝트 목록 화면 정렬 기준을 어떻게 정할까?", {
+      allowSemantic: false
+    });
+    assert.deepEqual(projectListLayout, []);
+  });
+
   it("uses persistent vectors only after weak keyword matches and maps IDs to bundled public documents", async () => {
     const embeddings = new DeterministicEmbeddingProvider();
     const calls: Array<{ vector: number[]; threshold: number; limit: number }> = [];

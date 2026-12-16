@@ -14,6 +14,10 @@ export const KNOWLEDGE_RETRIEVER = Symbol("KNOWLEDGE_RETRIEVER");
 export const KEYWORD_STRONG_SCORE = 4;
 export const SEMANTIC_MIN_COSINE_SIMILARITY = 0.35;
 const CORPUS_EMBEDDING_TIMEOUT_MS = 20_000;
+const PORTFOLIO_OVERVIEW_SCOPE =
+  /(?:\bportfolio\b|포트폴리오|주요\s*프로젝트|대표\s*프로젝트|전체\s*프로젝트|프로젝트\s*(?:목록|전체|모두)|주요\s*경력|경력\s*요약|주요\s*업무)/iu;
+const PORTFOLIO_OVERVIEW_INTENT =
+  /(?:보여\s*(?:줘|주세요|줄래|주실래|줄\s*수\s*있)|알려\s*(?:줘|주세요|줄래|주실래|줄\s*수\s*있)|소개해\s*(?:줘|주세요|줄래|주실래)|정리해\s*(?:줘|주세요|줄래|주실래)|요약해\s*(?:줘|주세요|줄래|주실래)|나열해\s*(?:줘|주세요|줄래|주실래)|뭐(?:야|예요|인가요?|가\s*(?:있|있는가))|무엇(?:이야|인가요?|이\s*(?:있|있는가))|궁금해|show\s+me|tell\s+me|summari[sz]e)/iu;
 
 export interface RetrievalOptions {
   contextText?: string;
@@ -98,6 +102,12 @@ export class HybridKnowledgeRetriever implements KnowledgeRetriever {
     const keywordQuery = options.contextText ? options.contextText + " " + question : question;
     const matches = searchKnowledgeWithScores(keywordQuery, PUBLIC_KNOWLEDGE);
     const namedProjects = PUBLIC_KNOWLEDGE.filter((document) => mentionsProject(keywordQuery, document.id));
+    const namedProjectsInQuestion = PUBLIC_KNOWLEDGE.filter((document) => mentionsProject(question, document.id));
+    const isPortfolioOverview = PORTFOLIO_OVERVIEW_SCOPE.test(question) &&
+      PORTFOLIO_OVERVIEW_INTENT.test(question);
+    if (isPortfolioOverview && namedProjectsInQuestion.length === 0) {
+      return PUBLIC_KNOWLEDGE;
+    }
     const strongEvidence = matches
       .filter(({ document, score }) => score >= this.keywordStrongScore ||
         namedProjects.includes(document) || (document.id === "resume" && mentionsCareerPage(keywordQuery)))
