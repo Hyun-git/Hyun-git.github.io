@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html>
 <head>
@@ -6,11 +9,43 @@
   <title>Content Manager</title>
   <link href="config.yml" type="text/yaml" rel="cms-config-url">
   <style>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: system-ui, sans-serif;
+    }
+    .admin-shell {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      flex-direction: column;
+    }
+    .admin-header {
+      display: flex;
+      min-height: 54px;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid #dce5e1;
+      background: #fff;
+    }
+    .admin-title {
+      color: #18332d;
+      font-size: 0.95rem;
+      font-weight: 650;
+    }
     .goatcounter-stats-link {
-      position: fixed;
-      right: 1rem;
-      bottom: 1rem;
-      z-index: 2147483647;
+      flex: 0 0 auto;
       padding: 0.7rem 1rem;
       border: 1px solid #2b5f54;
       border-radius: 0.45rem;
@@ -24,11 +59,96 @@
     .goatcounter-stats-link:focus-visible {
       background: #edf7f3;
     }
+    #nc-root {
+      width: 100%;
+      min-height: 0;
+      flex: 1 1 0%;
+      overflow: auto;
+    }
+    #stats-dialog {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      color: #18332d;
+      background: #fff;
+    }
+    #stats-dialog::backdrop { background: #10251f99; }
+    .stats-dialog-header {
+      display: flex;
+      min-height: 54px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid #dce5e1;
+      font: 600 0.95rem/1.2 system-ui, sans-serif;
+    }
+    .stats-dialog-close {
+      min-height: 38px;
+      padding: 0.4rem 0.8rem;
+      border: 1px solid #bfcfc8;
+      border-radius: 0.45rem;
+      color: #17483e;
+      background: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+    .stats-dialog-close:hover,
+    .stats-dialog-close:focus-visible { background: #edf7f3; }
+    #stats-frame {
+      display: block;
+      width: 100%;
+      height: calc(100% - 54px);
+      border: 0;
+    }
   </style>
 </head>
 <body>
-  <a class="goatcounter-stats-link" href="./stats.html">방문수 통계</a>
+  <div class="admin-shell">
+    <header class="admin-header">
+      <span class="admin-title">Content Manager</span>
+      <a class="goatcounter-stats-link" id="stats-open" href="https://hyunpang.goatcounter.com">방문수 통계</a>
+    </header>
+    <div id="nc-root" aria-label="Decap CMS"></div>
+  </div>
+  <dialog id="stats-dialog" aria-label="블로그 방문 통계">
+    <div class="stats-dialog-header">
+      <span>블로그 방문 통계</span>
+      <button class="stats-dialog-close" id="stats-close" type="button">닫기</button>
+    </div>
+    <iframe id="stats-frame" title="GoatCounter 방문 통계" loading="lazy" data-src="https://hyunpang.goatcounter.com"></iframe>
+  </dialog>
+  <script>
+    (() => {
+      const openLink = document.getElementById("stats-open");
+      const dialog = document.getElementById("stats-dialog");
+      const frame = document.getElementById("stats-frame");
+      const closeButton = document.getElementById("stats-close");
+
+      if (typeof dialog.showModal !== "function") return;
+
+      openLink.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (!frame.dataset.loaded) {
+          frame.src = frame.dataset.src;
+          frame.dataset.loaded = "true";
+        }
+        dialog.showModal();
+      });
+      closeButton.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    })();
+  </script>
   <!-- Include the script that builds the page and powers Decap CMS -->
-  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <script defer src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
 </body>
 </html>
