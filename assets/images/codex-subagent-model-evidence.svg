@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" role="img" aria-labelledby="title desc">
+  <title id="title">Codex 서브 에이전트 모델 조사에서 확인한 기록과 남은 질문</title>
+  <desc id="desc">대시보드 비율은 서로 교차 계산할 수 없다. 실제 spawn_agent 인자와 자식 세션 기록으로 일부 작업의 Astra 실행을 확인했고, 재시작 뒤 공유한 기록에서는 Luna Max만 나타났다. 사용량 변화 폭과 처음 Astra가 선택된 직접 원인은 확인되지 않았다.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+    .canvas { fill: #f7f8fc; }
+    .panel { fill: #fff; stroke-width: 1.5; }
+    .confirmed { stroke: #8bbba7; }
+    .unknown { stroke: #c5b9e8; }
+    .card { fill: #fff; stroke: #e0e4ed; stroke-width: 1; }
+    .title { fill: #202638; font-size: 25px; font-weight: 700; }
+    .section { fill: #26334b; font-size: 20px; font-weight: 700; }
+    .eyebrow { fill: #65728a; font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+    .card-title { fill: #26334b; font-size: 16px; font-weight: 700; }
+    .body { fill: #535f74; font-size: 14px; }
+    .mono { fill: #324768; font-family: Menlo, Consolas, monospace; font-size: 13px; }
+    .result { fill: #e4f3eb; }
+    .result-text { fill: #27664d; font-size: 15px; font-weight: 700; }
+    .dot-green { fill: #43886b; }
+    .dot-purple { fill: #7966b2; }
+  </style>
+
+  <rect class="canvas" width="1000" height="640" rx="18" />
+  <text x="32" y="45" class="eyebrow">조사 메모</text>
+  <text x="32" y="76" class="title">기록으로 확인한 것과 남은 질문</text>
+
+  <rect x="24" y="98" width="462" height="520" rx="14" class="panel confirmed" />
+  <text x="48" y="132" class="section">확인된 기록</text>
+
+  <rect x="42" y="151" width="426" height="82" rx="10" class="card" />
+  <circle cx="62" cy="177" r="5" class="dot-green" />
+  <text x="78" y="182" class="card-title">대시보드</text>
+  <text x="60" y="205" class="body">Astra 75.3% · 서브 에이전트 79.6%</text>
+  <text x="60" y="224" class="body">서로 다른 화면이라 두 비율을 연결할 수 없음</text>
+
+  <rect x="42" y="244" width="426" height="82" rx="10" class="card" />
+  <circle cx="62" cy="270" r="5" class="dot-green" />
+  <text x="78" y="275" class="card-title">실제 위임 호출</text>
+  <text x="60" y="305" class="mono">spawn_agent → gpt-6.3-astra · high</text>
+
+  <rect x="42" y="337" width="426" height="82" rx="10" class="card" />
+  <circle cx="62" cy="363" r="5" class="dot-green" />
+  <text x="78" y="368" class="card-title">자식 세션</text>
+  <text x="60" y="398" class="body">부모 관계와 Astra High 실행 기록 확인</text>
+
+  <rect x="42" y="430" width="426" height="88" rx="10" class="card" />
+  <circle cx="62" cy="456" r="5" class="dot-green" />
+  <text x="78" y="461" class="card-title">재시작 후 세션 기록</text>
+  <text x="60" y="484" class="body">14:42:15 이후 15:11:21까지 Luna Max</text>
+  <text x="60" y="505" class="body">확인한 재시작 세션에서 Astra는 더 이상 없음</text>
+
+  <rect x="42" y="530" width="426" height="60" rx="10" class="result" />
+  <text x="255" y="566" text-anchor="middle" class="result-text">Astra 위임 실행 뒤 재시작 기록은 Luna Max</text>
+
+  <rect x="514" y="98" width="462" height="520" rx="14" class="panel unknown" />
+  <text x="538" y="132" class="section">아직 확인되지 않은 것</text>
+
+  <rect x="532" y="151" width="426" height="145" rx="10" class="card" />
+  <circle cx="552" cy="178" r="5" class="dot-purple" />
+  <text x="568" y="183" class="card-title">Astra를 고른 직접 원인</text>
+  <text x="550" y="214" class="body">전역 AGENTS.md에는 모델 분리 지침이 있었지만,</text>
+  <text x="550" y="236" class="body">Astra 이름은 없었음. 확인한 래퍼·설정에서도</text>
+  <text x="550" y="258" class="body">직접 지정은 찾지 못했으며 훅은 배제하지 못함.</text>
+
+  <rect x="532" y="310" width="426" height="145" rx="10" class="card" />
+  <circle cx="552" cy="337" r="5" class="dot-purple" />
+  <text x="568" y="342" class="card-title">사용량 변화 폭</text>
+  <text x="550" y="373" class="body">대시보드 비율은 요청 수나 토큰 수가 아님.</text>
+  <text x="550" y="395" class="body">재시작 후 사용량이 얼마나 줄었는지는</text>
+  <text x="550" y="417" class="body">호출별 소비량을 따로 봐야 알 수 있음.</text>
+</svg>
