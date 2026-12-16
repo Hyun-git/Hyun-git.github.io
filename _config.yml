@@ -3,6 +3,7 @@ author: HyunPang # name of site's author
 email: mabr2845@gmail.com # email of site's author
 url: https://hyun-git.github.io/ # root address of the site
 baseurl: "" # subpath of the site, e.g. "/blog" (leave it blank "" if you're site shouldn't use a subpath)
+ai_chat_api_base_url: "" # Set after the API is deployed
 description: > # description of the site (multiple lines allowed)
   HyunPang's IT Blog
 
@@ -30,3 +31,7 @@ plugins:
 
 include:
   - .well-known
+
+# Jekyll appends its standard exclusions to this list.
+exclude:
+  - chat-api
