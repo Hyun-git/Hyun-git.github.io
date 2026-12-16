@@ -1,0 +1,125 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8f7">
+  <title>블로그 방문 통계 | HyunPang</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #18332d;
+      background: #f6f8f7;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    main { width: min(960px, calc(100% - 32px)); margin: 0 auto; padding: 36px 0 64px; }
+    a { color: #176553; }
+    .back { display: inline-block; margin-bottom: 24px; text-decoration: none; }
+    h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.2rem); }
+    .intro { margin: 10px 0 28px; color: #53645f; line-height: 1.6; }
+    .panel, .metric, .table-wrap {
+      border: 1px solid #dce5e1;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 4px 18px #1d44320a;
+    }
+    .panel { padding: 20px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 12px; align-items: end; }
+    label { display: grid; gap: 6px; color: #374c46; font-size: 0.9rem; font-weight: 650; }
+    input, select, button { min-height: 42px; border: 1px solid #bfcfc8; border-radius: 8px; font: inherit; }
+    input, select { width: 100%; padding: 0 11px; background: #fff; color: #18332d; }
+    button { padding: 0 18px; background: #1c6a57; border-color: #1c6a57; color: #fff; font-weight: 650; cursor: pointer; }
+    button:hover { background: #155444; }
+    button:disabled { cursor: wait; opacity: 0.65; }
+    .privacy-note { margin: 12px 0 0; color: #63736e; font-size: 0.84rem; line-height: 1.5; }
+    .status { min-height: 1.5em; margin: 14px 0 0; color: #53645f; }
+    .status[data-kind="error"] { color: #a22f24; }
+    .dashboard { margin-top: 22px; }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .metric { padding: 18px 20px; }
+    .metric-label { color: #5b6d67; font-size: 0.92rem; }
+    .metric-value { display: block; margin-top: 8px; color: #123f34; font-size: clamp(1.8rem, 5vw, 2.4rem); font-variant-numeric: tabular-nums; font-weight: 750; }
+    .table-wrap { overflow: hidden; }
+    .table-heading { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 17px 20px; }
+    h2 { margin: 0; font-size: 1.1rem; }
+    .table-heading select { width: auto; min-width: 150px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 20px; border-top: 1px solid #e6ece9; text-align: left; }
+    th { color: #53645f; font-size: 0.84rem; font-weight: 650; }
+    td.views, th.views { text-align: right; font-variant-numeric: tabular-nums; }
+    .post-link { color: #18332d; text-decoration: none; }
+    .post-link:hover { color: #176553; text-decoration: underline; }
+    .path { display: block; margin-top: 3px; color: #75847f; font-size: 0.78rem; overflow-wrap: anywhere; }
+    .empty { padding: 20px; color: #63736e; text-align: center; }
+    .footnote { margin: 12px 2px 0; color: #63736e; font-size: 0.82rem; line-height: 1.5; }
+    @media (max-width: 700px) {
+      main { padding-top: 24px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid button { width: 100%; }
+      .metrics { grid-template-columns: 1fr; }
+      .table-heading { align-items: flex-start; flex-direction: column; }
+      .table-heading select { width: 100%; }
+      th, td { padding: 11px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">← 관리자 홈</a>
+    <h1>블로그 방문 통계</h1>
+    <p class="intro">GoatCounter에서 블로그 전체와 글별 방문수를 불러옵니다.</p>
+
+    <section class="panel" aria-label="GoatCounter 연결">
+      <form id="connect-form">
+        <div class="form-grid">
+          <label for="site-code">GoatCounter 사이트 코드
+            <input id="site-code" name="site-code" inputmode="url" autocomplete="off"
+                   value="{{ site.goat_counter | default: '' | escape }}" placeholder="예: my-blog" required>
+          </label>
+          <label for="api-key">통계 API 키
+            <input id="api-key" name="api-key" type="password" autocomplete="off"
+                   spellcheck="false" placeholder="GoatCounter 계정의 API 키" required>
+          </label>
+          <button id="load-button" type="submit" disabled>조회하기</button>
+        </div>
+      </form>
+      <p class="privacy-note">API 키는 이 페이지 메모리에서만 사용하고 저장하지 않습니다. GoatCounter의 통계 API로 직접 전송되며, 통계 읽기 권한만 있는 키를 사용해 주세요.</p>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboard" class="dashboard" hidden aria-label="방문 통계">
+      <div class="metrics">
+        <article class="metric">
+          <span id="total-label" class="metric-label">선택 기간 전체 방문수</span>
+          <strong id="total-visits" class="metric-value">-</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">조회 기간</span>
+          <strong id="range-label" class="metric-value">-</strong>
+        </article>
+      </div>
+      <section class="table-wrap">
+        <div class="table-heading">
+          <h2>글별 방문수</h2>
+          <label for="period">기간
+            <select id="period">
+              <option value="all">누적</option>
+              <option value="7">최근 7일</option>
+              <option value="30">최근 30일</option>
+              <option value="90">최근 90일</option>
+            </select>
+          </label>
+        </div>
+        <div id="table-container"></div>
+      </section>
+      <p class="footnote">GoatCounter 기본 통계는 페이지가 열릴 때마다 세는 페이지뷰가 아니라 방문수입니다. 같은 방문 중 새로고침하거나 같은 글로 돌아와도 다시 세지 않습니다. 수치는 GoatCounter에서 이 블로그의 수집을 시작한 시점부터 제공됩니다.</p>
+    </section>
+  </main>
+  <script src="./stats.js" defer></script>
+</body>
+</html>
