@@ -23,6 +23,10 @@ This repository hosts my personal website built with [Jekyll](https://jekyllrb.c
 
 This blog is built upon the [no-style-please](https://github.com/riggraz/no-style-please) theme, a fast, minimalist, and nearly no-CSS Jekyll theme, customized to fit my portfolio's requirements.
 
+## GoatCounter Dashboard
+
+The **방문수 통계** control in `/admin/` opens the GoatCounter dashboard in a full-screen dialog. The standalone `/admin/stats.html` page embeds the same dashboard as a fallback. To allow the embed, add `https://hyun-git.github.io` under GoatCounter **Settings → Sites that can embed GoatCounter**. Sign in using GoatCounter's own login inside the frame. The dashboard URL contains no access token, and GoatCounter API credentials are not stored in this static site.
+
 ## Local Development
 
 To run this blog locally on your machine, follow these steps:
