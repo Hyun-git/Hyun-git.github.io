@@ -18,6 +18,9 @@ layout: default
         <span>·</span>
         <a href="https://github.com/Hyun-git" target="_blank">GitHub</a>
       </div>
+      <div class="home-chat-cta">
+        <a href="/chat" class="home-resume-btn">AI에게 경험 묻기</a>
+      </div>
     </div>
   </section>
 
