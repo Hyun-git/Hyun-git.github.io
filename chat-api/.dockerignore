@@ -1,0 +1,22 @@
+# Local secrets and environment files
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Dependencies and generated output
+node_modules/
+**/node_modules/
+dist/
+dist-test/
+coverage/
+*.tsbuildinfo
+
+# Tests and local-only files
+test/
+**/test/
+**/*.spec.ts
+**/*.test.ts
+.git/
+.DS_Store
+*.log

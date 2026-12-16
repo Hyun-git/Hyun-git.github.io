@@ -16,8 +16,8 @@ export interface Citation {
   locator: string;
 }
 
-// Only already-published content is included. Drafts and the edited resume
-// are intentionally excluded from the public corpus.
+// Only already-published content is included. Local resume files and drafts
+// are intentionally excluded; the public Resume page record is listed below.
 export const PUBLIC_KNOWLEDGE: KnowledgeDocument[] = [
   {
     id: "mcp-sidechat",
@@ -76,6 +76,26 @@ export function normalizeText(value: string): string {
   return value.normalize("NFKC").toLocaleLowerCase("ko-KR");
 }
 
+// Names in the public records. Shared technology keywords cannot establish a project affiliation.
+const PROJECT_NAMES: Record<string, RegExp> = {
+  "mcp-sidechat": /\bmcp\b|\bsidechat\b|사이드챗/u,
+  farmeme: /\bfarmeme\b/u
+};
+const CAREER_WORK_TOPICS =
+  /구름|\bgoorm\b|\barkain\b|ai\s*역량평가|시험\s*환경|사용량\s*기반\s*과금|kubernetes\s*마이그레이션/u;
+
+export function mentionsProject(text: string, projectId: string): boolean {
+  return PROJECT_NAMES[projectId]?.test(normalizeText(text)) ?? false;
+}
+
+export function mentionsCareerWork(text: string): boolean {
+  return CAREER_WORK_TOPICS.test(normalizeText(text));
+}
+
+export function mentionsCareerPage(text: string): boolean {
+  return mentionsCareerWork(text) || /이력|\bresume\b|경력|서울시립대학교/u.test(normalizeText(text));
+}
+
 function tokens(value: string): string[] {
   return normalizeText(value).match(/[\p{L}\p{N}]+/gu)?.filter((token) => token.length > 1) ?? [];
 }
@@ -85,6 +105,19 @@ export function searchKnowledge(
   documents: KnowledgeDocument[] = PUBLIC_KNOWLEDGE,
   limit = 3
 ): KnowledgeDocument[] {
+  return searchKnowledgeWithScores(question, documents, limit).map(({ document }) => document);
+}
+
+export interface KnowledgeMatch {
+  document: KnowledgeDocument;
+  score: number;
+}
+
+export function searchKnowledgeWithScores(
+  question: string,
+  documents: KnowledgeDocument[] = PUBLIC_KNOWLEDGE,
+  limit = 3
+): KnowledgeMatch[] {
   const query = normalizeText(question).trim();
   const queryTokens = new Set(tokens(question));
   if (!query || queryTokens.size === 0) return [];
@@ -109,7 +142,6 @@ export function searchKnowledge(
     .filter((entry) => entry.score > 0)
     .sort((left, right) => right.score - left.score)
     .slice(0, limit)
-    .map(({ document }) => document);
 }
 
 export function citationsFor(citationIds: string[], retrieved: KnowledgeDocument[]): Citation[] {

@@ -4,9 +4,12 @@ import { NestFactory } from "@nestjs/core";
 import { json } from "express";
 import { AppModule } from "./app.module";
 import { getAllowedOrigins } from "./chat.controller";
+import { loadLocalEnvironment } from "./local-env";
 
 async function bootstrap(): Promise<void> {
+  loadLocalEnvironment();
   const app = await NestFactory.create(AppModule, { bodyParser: false });
+  app.enableShutdownHooks();
   app.use(json({ limit: "64kb" }));
   app.enableCors({
     origin: (

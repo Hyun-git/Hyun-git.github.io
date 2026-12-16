@@ -24,6 +24,13 @@ describe("public knowledge retrieval", () => {
     }
   });
 
+  it("retrieves the published resume page for career and experience questions", () => {
+    const results = searchKnowledge("구름과 AI 역량평가에서의 경력 경험은?");
+    assert.equal(results[0]?.id, "resume");
+    assert.equal(results[0]?.url, "https://hyun-git.github.io/resume");
+    assert.ok(results[0]?.individualContribution);
+  });
+
   it("does not guess when no public document matches", () => {
     assert.deepEqual(searchKnowledge("개인 면접에서 받은 비공개 질문"), []);
   });
