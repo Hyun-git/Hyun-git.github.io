@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 550" role="img" aria-labelledby="title desc">
+  <title id="title">이력 비서 RAG 단계별 QA 흐름</title>
+  <desc id="desc">공개 자료 11개로 QA 60문항을 만들고 개발용 40문항을 실행했다. 발견한 거절 분류 문제를 고친 뒤 홀드아웃 20문항을 평가한다. 검색이 부족할 때 chunk와 vector 및 hybrid RRF를 검토한다.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L9,4 L0,8 Z" fill="#59677d"/>
+    </marker>
+    <style>
+      .bg { fill: #f5f7fb; }
+      .box { fill: #fff; stroke: #b8c2d2; stroke-width: 2; rx: 12; }
+      .done { fill: #e9f4ff; stroke: #4285c8; }
+      .next { fill: #fff8e5; stroke: #d6a33c; }
+      .later { fill: #f1eff8; stroke: #9788ba; stroke-dasharray: 7 5; }
+      .head { font: 700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #172333; }
+      .copy { font: 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #37465b; }
+      .tag { font: 700 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #315d8a; letter-spacing: .5px; }
+      .line { fill: none; stroke: #59677d; stroke-width: 2.5; marker-end: url(#arrow); }
+      .dash { fill: none; stroke: #9788ba; stroke-width: 2; stroke-dasharray: 6 5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1120" height="550" rx="18"/>
+
+  <rect class="box done" x="38" y="42" width="310" height="126"/>
+  <text class="tag" x="62" y="72">완료</text>
+  <text class="head" x="62" y="105">공개 근거 확인</text>
+  <text class="copy" x="62" y="137">QA 기준 source 11개</text>
+
+  <rect class="box done" x="405" y="42" width="310" height="126"/>
+  <text class="tag" x="429" y="72">완료</text>
+  <text class="head" x="429" y="105">QA 질문 고정</text>
+  <text class="copy" x="429" y="137">60개 · 개발 40 / 홀드아웃 20</text>
+
+  <rect class="box done" x="772" y="42" width="310" height="126"/>
+  <text class="tag" x="796" y="72">완료</text>
+  <text class="head" x="796" y="105">개발 세트 실행</text>
+  <text class="copy" x="796" y="137">로컬 runtime 문서 3개</text>
+
+  <path class="line" d="M348 105 H395"/>
+  <path class="line" d="M715 105 H762"/>
+
+  <path class="line" d="M927 168 V208 H193 V239"/>
+  <rect class="box" x="38" y="245" width="310" height="115"/>
+  <text class="tag" x="62" y="275">검토 결과</text>
+  <text class="head" x="62" y="309">F11-D 오거절</text>
+  <text class="copy" x="62" y="337">근거는 있는데 개인 기여로 오인</text>
+
+  <rect class="box next" x="405" y="245" width="310" height="115"/>
+  <text class="tag" x="429" y="275">다음</text>
+  <text class="head" x="429" y="309">질문 분류 수정</text>
+  <text class="copy" x="429" y="337">개발 질문으로 다시 확인</text>
+
+  <rect class="box next" x="772" y="245" width="310" height="115"/>
+  <text class="tag" x="796" y="275">이후</text>
+  <text class="head" x="796" y="309">홀드아웃 20</text>
+  <text class="copy" x="796" y="337">수정 뒤 열기</text>
+
+  <path class="line" d="M348 303 H395"/>
+  <path class="line" d="M715 303 H762"/>
+
+  <path class="dash" d="M927 360 V397"/>
+  <rect class="box later" x="280" y="405" width="760" height="100"/>
+  <text class="tag" x="306" y="434" fill="#63567f">그다음 계획 · 아직 미적용</text>
+  <text class="head" x="306" y="468">문서 chunk → exact vector → hybrid RRF</text>
+  <text class="copy" x="306" y="491">검색 결과가 부족한 지점을 확인한 뒤 reranker 필요성 검토</text>
+</svg>
