@@ -29,14 +29,14 @@ layout: post
   <figcaption>같은 질문을 다시 보냈을 때 답과 공개 출처가 표시됐다.</figcaption>
 </figure>
 
-```mermaid
+<pre class="mermaid">
 flowchart LR
   A[기존 자료 3개<br/>질문에 답하지 못함] --> B[공개 자료 8개 추가]
   B --> C[빌드 완료<br/>실행 중 서버는 이전 자료 사용]
   C --> D[서버 재시작<br/>같은 질문에 답변]
   D --> E[개발 QA 40개<br/>R09-P 개인 기여 추정]
   E --> F[추가 자료 8개 되돌림]
-```
+</pre>
 
 ## 오래된 서버 프로세스
 
