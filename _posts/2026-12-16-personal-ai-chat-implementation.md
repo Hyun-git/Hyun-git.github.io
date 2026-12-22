@@ -23,24 +23,10 @@ layout: post
 
 검색 자료는 공개된 MCP Sidechat 페이지, Farmeme 페이지, 이력서 페이지 세 건이다. 비공개 `resume` 폴더의 문서나 블로그 초안, 로컬 파일은 읽지 않는다. 그래서 아직은 공개된 내용에서 확인할 수 있는 질문에만 답한다.
 
-API는 공개 채팅과 관리자 기능을 분리했다. 공개 API는 승인된 자료를 찾아 답하고 관리자 API는 인증된 요청으로 그 공개 자료를 다시 색인한다. PostgreSQL의 `pgvector` 마이그레이션과 Railway용 Docker 설정도 추가했지만 서버나 데이터베이스를 실제로 Railway에 배포한 것은 아니다. 배포할 수 있게 코드를 준비한 단계다.
+API는 공개 채팅과 관리자 기능을 분리했다. 공개 API는 승인된 자료를 찾아 답하고 관리자 API는 인증된 요청으로 그 공개 자료를 다시 색인한다. PostgreSQL의 `pgvector` 마이그레이션과 Railway용 Docker 설정도 추가했지만 서버나 데이터베이스를 실제로 Railway에 배포한 것은 아니다.
 
 질문과 대화 기록을 저장하는 기능은 만들지 않았고 OpenAI Responses 요청도 `store: false`로 보낸다. 검색이 약할 때 쓸 임베딩 검색도 선택 기능으로 두었다. 요청 제한은 프로세스 메모리에 기록하므로 서버를 여러 대 띄우면 각 인스턴스가 따로 계산한다. 트래픽에 따라 인스턴스를 늘리게 되면 공유 저장소를 쓰는 제한기로 바꿔야 한다.
 
 회귀 테스트를 추가할 때는 MCP Sidechat 질문이면 MCP 자료만 반환할 거라고 예상했다. 그런데 개인 기여 범위를 확인하려면 이력서 자료도 검색 결과에 포함될 수 있었다. 테스트에서는 MCP와 이력서 자료가 함께 나와도 허용하고 무관한 Farmeme 자료는 나오지 않는지 확인하도록 고쳤다. 프로젝트 소개와 개인 역할을 같은 기준으로 다루면 안 된다는 점이 여기서 드러났다.
 
-`프로젝트 목록 화면의 정렬 기준은 무엇인가요?`처럼 아직 확인하지 않은 질문도 있다. 자료에 없는 내용에 어떻게 답하는지 실제 질문을 더 만들어 확인해야 한다.
-
 구현 당시 API 테스트 54개가 통과했고 TypeScript 빌드도 성공했다. 다만 로컬에 Docker 실행 환경이 없어 컨테이너 이미지는 만들어보지 못했다.
-
-## 관리자 로그인에서 만난 문제
-
-챗 API와는 별개로 Decap에 로그인할 때 GitHub OAuth 팝업이 callback 주소로 넘어간 뒤 흰 화면에서 멈추는 일이 가끔 있었다. 네트워크 탭에는 callback이 `200 OK`로 보였지만 원래 Decap 화면은 로그인 상태로 돌아오지 않았다.
-
-[Decap 문서](https://decapcms.org/docs/backends-overview/)에는 GitHub OAuth 팝업의 callback이 `window.postMessage`로 인증 결과를 원래 Decap 화면에 전달한다고 적혀 있다. 그래서 callback 요청이 200이어도 Decap 화면이 결과를 받아 로그인을 끝냈다고 볼 수는 없다. 원래 화면 콘솔에는 `ObjectMultiplex`의 `app-init-liveness`, `background-liveness` 경고와 `MaxListenersExceededWarning`도 보였다. 같은 종류의 경고가 [MetaMask 확장 프로그램 이슈](https://github.com/MetaMask/metamask-extension/issues/43090)에도 올라와 있었다.
-
-![Decap 관리자 화면과 개발자 콘솔에 나타난 ObjectMultiplex 및 MaxListeners 경고]({{ '/assets/images/decap-metamask-login-console-2026-12-16.png' | relative_url }})
-
-브라우저에서 MetaMask를 제거하자 Decap 로그인이 다시 됐다. 정확히 어느 확장 프로그램 동작이 메시지 전달을 방해했는지까지 확인한 것은 아니지만 이번에는 MetaMask를 제거한 뒤 증상이 사라졌으니 브라우저 확장 프로그램 간섭으로 보는 게 가장 그럴듯하다. 로그인 문제는 채팅 API에서 생긴 오류가 아니었다.
-
-이제 남은 일은 Railway에 PostgreSQL과 `vector` 확장을 준비하고 두 API를 배포한 뒤 공개 사이트에서도 출처 링크와 응답 제한이 기대대로 동작하는지 확인하는 것이다. 로컬에서 답을 한 번 받았다고 서비스까지 끝난 건 아니니 배포 후에도 다시 질문해봐야겠다.
